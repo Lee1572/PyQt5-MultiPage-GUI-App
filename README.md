@@ -15,7 +15,7 @@ A modular, responsive desktop application built with **Python 3** and **PyQt6 (Q
 
 ## 🏗️ Project Structure
 
-```text
+````text
 PyQt5-MultiPage-GUI-App/
 ├── src/
 │   ├── main.py               # Application entry point
@@ -129,3 +129,4 @@ GitHub: Lee1572
 This project is open source and available under the MIT License.
 
 Developed as a demonstration of professional desktop application development with Python and PyQt5.
+````
