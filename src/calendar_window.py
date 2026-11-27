@@ -1,47 +1,53 @@
-import sys
-import os
-from PyQt5 import QtWidgets, uic, QtCore
-from PyQt5.QtWidgets import QMessageBox
+from PyQt6 import QtCore, QtWidgets
+from base_window import BaseWindow
+from database import add_event, delete_event, get_events
 
-class CalendarWindow(QtWidgets.QMainWindow):
+
+class CalendarWindow(BaseWindow):
     def __init__(self):
-        super(CalendarWindow, self).__init__()
-        # Load UI file from ui folder
-        ui_path = os.path.join(os.path.dirname(__file__), '..', 'ui', 'calendar.ui')
-        uic.loadUi(ui_path, self)
+        super().__init__("calendar.ui", "Academic Calendar — Student Portal")
+        self.calendarWidget.selectionChanged.connect(self.refresh_events)
+        self.selectDateButton.clicked.connect(self.save_event)
+        self.eventInput.returnPressed.connect(self.save_event)
+        self.deleteEventButton.clicked.connect(self.remove_event)
+        self.refresh_events()
 
-        # Find the calendar widget and button
-        self.calendar = self.findChild(QtWidgets.QCalendarWidget, "calendarWidget")
-        self.select_date_button = self.findChild(QtWidgets.QPushButton, "selectDateButton")
-        self.selected_date_label = self.findChild(QtWidgets.QLabel, "selectedDateLabel")
+    def selected_iso_date(self):
+        return self.calendarWidget.selectedDate().toString(QtCore.Qt.DateFormat.ISODate)
 
-        # Debug prints
-        print("Calendar - Calendar widget found:", self.calendar is not None)
-        print("Calendar - Select button found:", self.select_date_button is not None)
-        print("Calendar - Date label found:", self.selected_date_label is not None)
+    def selected_long_date(self):
+        date = self.calendarWidget.selectedDate()
+        return QtCore.QLocale().toString(date, QtCore.QLocale.FormatType.LongFormat)
 
-        # Connect the button and the calendar's signal
-        if self.select_date_button and self.calendar:
-            self.select_date_button.clicked.connect(self.get_selected_date)
-            self.calendar.selectionChanged.connect(self.show_selected_date)
-        else:
-            print("Calendar widgets not properly initialized!")
+    def refresh_events(self):
+        self.selectedDateLabel.setText(f"Schedule for {self.selected_long_date()}")
+        self.eventsListWidget.clear()
 
-    def show_selected_date(self):
-        """Updates the label when a new date is selected."""
-        if self.calendar and self.selected_date_label:
-            date_selected = self.calendar.selectedDate()
-            self.selected_date_label.setText(f"Selected: {date_selected.toString(QtCore.Qt.DefaultLocaleLongDate)}")
+        events = get_events(self.selected_iso_date())
+        if not events:
+            empty_item = QtWidgets.QListWidgetItem("No reminders scheduled for this date.")
+            empty_item.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
+            self.eventsListWidget.addItem(empty_item)
+            return
 
-    def get_selected_date(self):
-        """Shows a message box with the selected date."""
-        if self.calendar:
-            date_selected = self.calendar.selectedDate()
-            QMessageBox.information(self, "Date Selected", f"You have selected: {date_selected.toString()}")
+        for event in events:
+            item = QtWidgets.QListWidgetItem(f"• {event['title']}")
+            item.setData(QtCore.Qt.ItemDataRole.UserRole, event["id"])
+            self.eventsListWidget.addItem(item)
 
-if __name__ == "__main__":
-    # For testing this window independently
-    app = QtWidgets.QApplication(sys.argv)
-    window = CalendarWindow()
-    window.show()
-    sys.exit(app.exec_())
+    def save_event(self):
+        title = self.eventInput.text().strip()
+        if not title:
+            return
+        add_event(self.selected_iso_date(), title)
+        self.eventInput.clear()
+        self.refresh_events()
+
+    def remove_event(self):
+        item = self.eventsListWidget.currentItem()
+        if not item:
+            return
+        event_id = item.data(QtCore.Qt.ItemDataRole.UserRole)
+        if event_id is not None:
+            delete_event(event_id)
+            self.refresh_events()

@@ -1,0 +1,16 @@
+{
+    "files": [
+        "src/main.py",
+        "src/base_window.py",
+        "src/login_window.py",
+        "src/main_window.py",
+        "src/user_info_window.py",
+        "src/calendar_window.py",
+        "ui/login.ui",
+        "ui/main_menu.ui",
+        "ui/user_info.ui",
+        "ui/calendar.ui",
+        "assets/style.qss",
+        "src/database.py"
+    ]
+}

@@ -1,0 +1,17 @@
+QListWidget {
+    background-color: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 6px;
+    color: #f8fafc;
+}
+
+QListWidget::item {
+    padding: 6px 8px;
+    border-radius: 4px;
+}
+
+QListWidget::item:selected {
+    background-color: #38bdf8;
+    color: #0f172a;
+}

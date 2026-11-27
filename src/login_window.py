@@ -1,62 +1,31 @@
-import sys
-import os
-from PyQt5 import QtWidgets, uic
+from PyQt6 import QtWidgets
+from base_window import BaseWindow
+from database import check_login
 from main_window import MainWindow
 
-class LoginWindow(QtWidgets.QMainWindow):
+
+class LoginWindow(BaseWindow):
     def __init__(self):
-        super(LoginWindow, self).__init__()
-        ui_path = os.path.join(os.path.dirname(__file__), '..', 'ui', 'login.ui')
-        uic.loadUi(ui_path, self)
+        super().__init__("login.ui", "Sign In — Student Portal")
+        self.passwordLineEdit.setEchoMode(QtWidgets.QLineEdit.EchoMode.Password)
 
-        # Find the widgets WITH DEBUGGING
-        self.username_input = self.findChild(QtWidgets.QLineEdit, "usernameLineEdit")
-        self.password_input = self.findChild(QtWidgets.QLineEdit, "passwordLineEdit")
-        self.login_button = self.findChild(QtWidgets.QPushButton, "loginButton")
-        self.cancel_button = self.findChild(QtWidgets.QPushButton, "cancelButton")
-        
-        # ADD THESE PRINT STATEMENTS
-        print("Username input found:", self.username_input is not None)
-        print("Password input found:", self.password_input is not None)
-        print("Login button found:", self.login_button is not None)
-        print("Cancel button found:", self.cancel_button is not None)
-
-        # Connect buttons to functions
-        if self.login_button:
-            self.login_button.clicked.connect(self.login)
-        else:
-            print("ERROR: Login button not found!")
-            
-        if self.cancel_button:
-            self.cancel_button.clicked.connect(self.close)
-        else:
-            print("ERROR: Cancel button not found!")
-        
-        if self.password_input:
-            self.password_input.setEchoMode(QtWidgets.QLineEdit.Password)
-        else:
-            print("ERROR: Password input not found!")
+        self.loginButton.clicked.connect(self.login)
+        self.cancelButton.clicked.connect(self.close)
+        self.usernameLineEdit.returnPressed.connect(self.passwordLineEdit.setFocus)
+        self.passwordLineEdit.returnPressed.connect(self.login)
 
     def login(self):
-        """Checks the login credentials."""
-        username = self.username_input.text()
-        password = self.password_input.text()
-
-        # Authentication logic
-        if username == "Ramatlapeng" and password == "18855105":
-            QtWidgets.QMessageBox.information(self, "Success", "Login Successful!")
-            self.open_main_window()
-            self.hide()  # Hide the login window
+        user = check_login(
+            self.usernameLineEdit.text(),
+            self.passwordLineEdit.text(),
+        )
+        if user:
+            self.dashboard = MainWindow(user)
+            self.dashboard.show()
+            self.close()
         else:
-            QtWidgets.QMessageBox.warning(self, "Error", "Invalid username or password.")
-
-    def open_main_window(self):
-        """Opens the main application window """
-        self.main_window = MainWindow()
-        self.main_window.show()
-
-if __name__ == "__main__":
-    app = QtWidgets.QApplication(sys.argv)
-    window = LoginWindow()
-    window.show()
-    sys.exit(app.exec_())
+            QtWidgets.QMessageBox.warning(
+                self, "Login Failed", "Invalid username or password."
+            )
+            self.passwordLineEdit.clear()
+            self.passwordLineEdit.setFocus()

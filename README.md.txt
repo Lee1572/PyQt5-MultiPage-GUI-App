@@ -1,58 +1,68 @@
-# Multi-Page GUI Desktop Application with PyQt5
+# Multi-Page Student Portal GUI (PyQt6)
 
-A secure, professional desktop application built with Python and PyQt5 featuring a multi-page interface with user authentication, real-time updates, and interactive components.
+A modular, responsive desktop application built with **Python 3** and **PyQt6 (Qt 6.11)** featuring DRY superclass architecture, centralized QSS dark-mode theming, SHA-256 authentication, a real-time `QTimer` clock, and SQLite-backed calendar scheduling.
 
-## ✨ Features
+---
 
-- **Secure Login System**: Username/password authentication with validation
-- **Multi-Page Navigation**: Seamless transition between application sections
-- **Real-Time Clock**: Live updating time display on user profile page
-- **Interactive Calendar**: Functional calendar with date selection capabilities
-- **Professional UI**: Clean, responsive interface built with Qt Designer
-- **Modular Architecture**: Well-organized codebase for easy maintenance
+## ✨ Key Features
+
+- **DRY `BaseWindow` Architecture**: Eliminates boilerplate across windows by centralizing `.ui` loading, QSS stylesheet injection, button variant styling, screen centering, and PyInstaller bundle path resolution.
+- **Responsive Qt Layouts**: Built with `QVBoxLayout`, `QHBoxLayout`, and `QFormLayout` containers so every card and split-pane view scales smoothly across screen sizes.
+- **SQLite3 Data Persistence**: Local relational database (`~/.student_portal/portal.db`) storing SHA-256 hashed user credentials and date-indexed calendar reminders across sessions.
+- **Real-Time `QTimer` Clock**: Live second-by-second clock display with clean `closeEvent()` timer cleanup and singleton child-window management.
+
+---
 
 ## 🏗️ Project Structure
 
+```text
 PyQt5-MultiPage-GUI-App/
 ├── src/
-│ ├── main.py # Application entry point
-│ ├── login_window.py # Login authentication system
-│ ├── main_window.py # Main dashboard navigation
-│ ├── user_info_window.py # User profile with live clock
-│ └── calendar_window.py # Interactive calendar interface
+│   ├── main.py               # Application entry point
+│   ├── base_window.py        # Shared BaseWindow superclass (DRY UI & theme loader)
+│   ├── database.py           # SQLite3 schema, SHA-256 auth, and event CRUD
+│   ├── login_window.py       # Authentication view with Enter-key support
+│   ├── main_window.py        # Dashboard navigation with singleton window manager
+│   ├── user_info_window.py   # Student profile view with live QTimer clock
+│   └── calendar_window.py    # Interactive QCalendarWidget + SQLite event list
 ├── ui/
-│ ├── login.ui # Login interface design
-│ ├── main_menu.ui # Main menu design
-│ ├── user_info.ui # User profile design
-│ └── calendar.ui # Calendar interface design
+│   ├── login.ui              # Responsive login layout
+│   ├── main_menu.ui          # Responsive dashboard layout
+│   ├── user_info.ui          # Responsive profile layout
+│   └── calendar.ui           # Responsive split-pane calendar & reminders layout
 ├── assets/
-│ └── logo.png # Application logo
-├── requirements.txt # Python dependencies
-└── README.md # Project documentation
+│   ├── logo.png              # Application logo
+│   └── style.qss             # Centralized dark-slate Qt Style Sheet
+├── requirements.txt          # Python dependencies (PyQt6)
+└── README.md                 # Project documentation
 
 
-## 🚀 Installation & Setup
+## 🚀 Getting Started
 
 ### Prerequisites
-- Python 3.7+
+- Python 3.10+
 - pip (Python package manager)
 
 ### Installation Steps
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Lee1572/PyQt5-MultiPage-GUI-App.git
+   git clone [https://github.com/Lee1572/PyQt5-MultiPage-GUI-App.git](https://github.com/Lee1572/PyQt5-MultiPage-GUI-App.git)
    cd PyQt5-MultiPage-GUI-App
 
 Install dependencies
 pip install -r requirements.txt
 
-Run the application
+Launch the application
 python src/main.py
 
-🔐 Login Credentials
+🔐 Demo Credentials
 Username: Ramatlapeng
 
 Password: 18855105
+
+📦 Build Standalone Windows Executable
+pip install pyinstaller
+pyinstaller --noconfirm --onefile --windowed --name "StudentPortal" --add-data "ui;ui" --add-data "assets;assets" src/main.py
 
 🎯 Technical Highlights
 Authentication System
@@ -107,11 +117,11 @@ UI/UX Design: Professional interface development
 Software Architecture: Modular, maintainable code structure
 
 👨‍💻 Developer
-Lebohang Ramatlapeng
+Lebohang Makwala
 
-Email: lebohang.ramatlapeng@gmail.com
+Email: lebomakwala1572@gmail.com
 
-LinkedIn: www.linkedin.com/in/lebohang-ramatlapeng
+LinkedIn: www.linkedin.com/in/lebohang-Makwala
 
 GitHub: Lee1572
 

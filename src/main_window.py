@@ -1,80 +1,42 @@
-import sys
-import os
-from PyQt5 import QtWidgets, uic, QtGui, QtCore
-from user_info_window import InfoWindow
+from PyQt6 import QtCore, QtGui, QtWidgets
+from base_window import BaseWindow, ROOT_DIR
 from calendar_window import CalendarWindow
+from user_info_window import InfoWindow
 
-class MainWindow(QtWidgets.QMainWindow):
-    def __init__(self):
-        super(MainWindow, self).__init__()
-        # Load UI file from ui folder
-        ui_path = os.path.join(os.path.dirname(__file__), '..', 'ui', 'main_menu.ui')
-        uic.loadUi(ui_path, self)
 
-        # Find widgets
-        self.logo_label = self.findChild(QtWidgets.QLabel, "logoLabel")
-        self.welcome_label = self.findChild(QtWidgets.QLabel, "welcomeLabel")
-        self.info_button = self.findChild(QtWidgets.QPushButton, "infoButton")
-        self.calender_button = self.findChild(QtWidgets.QPushButton, "calenderButton")
-        self.quit_button = self.findChild(QtWidgets.QPushButton, "quitButton")
-        
-        # Debug prints
-        print("Main Menu - Logo label found:", self.logo_label is not None)
-        print("Main Menu - Welcome label found:", self.welcome_label is not None)
-        print("Main Menu - Info button found:", self.info_button is not None)
-        print("Main Menu - Calender button found:", self.calender_button is not None)
-        print("Main Menu - Quit button found:", self.quit_button is not None)
+class MainWindow(BaseWindow):
+    def __init__(self, user=None):
+        super().__init__("main_menu.ui", "Dashboard — Student Portal")
+        self.user = user or {
+            "full_name": "Lebohang Ramatlapeng",
+            "student_id": "18855105",
+        }
+        self.windows = {}
 
-        # Set the logo image from assets folder
-        if self.logo_label:
-            logo_path = os.path.join(os.path.dirname(__file__), '..', 'assets', 'logo.png')
-            if os.path.exists(logo_path):
-                pixmap = QtGui.QPixmap(logo_path)
-                self.logo_label.setPixmap(pixmap.scaled(150, 150, QtCore.Qt.KeepAspectRatio))
-            else:
-                print(f"Logo file not found at: {logo_path}")
-        else:
-            print("Logo label not found!")
-        
-        # Set a personalized welcome message
-        if self.welcome_label:
-            self.welcome_label.setText("Welcome, Lebohang Ramatlapeng!")
-        else:
-            print("Welcome label not found!")
+        logo = ROOT_DIR / "assets" / "logo.png"
+        if logo.exists():
+            pixmap = QtGui.QPixmap(str(logo)).scaled(
+                120,
+                120,
+                QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                QtCore.Qt.TransformationMode.SmoothTransformation,
+            )
+            self.logoLabel.setPixmap(pixmap)
 
-        # Connect buttons to functions
-        if self.info_button:
-            self.info_button.clicked.connect(self.open_info_window)
-        else:
-            print("Info button not found!")
-            
-        if self.calender_button:
-            self.calender_button.clicked.connect(self.open_calendar_window)
-        else:
-            print("Calender button not found!")
-            
-        if self.quit_button:
-            self.quit_button.clicked.connect(self.close_application)
-        else:
-            print("Quit button not found!")
+        self.welcomeLabel.setText(f"Welcome, {self.user['full_name']}!")
+        self.infoButton.clicked.connect(
+            lambda: self.open_window("info", lambda: InfoWindow(self.user))
+        )
+        self.calenderButton.clicked.connect(
+            lambda: self.open_window("calendar", CalendarWindow)
+        )
+        self.quitButton.clicked.connect(QtWidgets.QApplication.quit)
 
-    def open_info_window(self):
-        """Opens the user information window."""
-        self.info_window = InfoWindow()
-        self.info_window.show()
-
-    def open_calendar_window(self):
-        """Opens the calendar window."""
-        self.cal_window = CalendarWindow() 
-        self.cal_window.show()
-
-    def close_application(self):
-        """Closes the entire application."""
-        QtWidgets.QApplication.quit()
-
-if __name__ == "__main__":
-    # For testing this window independently
-    app = QtWidgets.QApplication(sys.argv)
-    window = MainWindow()
-    window.show()
-    sys.exit(app.exec_())
+    def open_window(self, key, create_fn):
+        win = self.windows.get(key)
+        if not win or not win.isVisible():
+            win = create_fn()
+            self.windows[key] = win
+        win.show()
+        win.raise_()
+        win.activateWindow()
